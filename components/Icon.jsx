@@ -6,6 +6,9 @@ const shapes = {
   wallet: <><path d="M19 8V5H6a2 2 0 0 0 0 4h14v11H6a2 2 0 0 1-2-2V7" /><path d="M20 12h-5v5h5" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
+  chevron: <path d="m9 6 6 6-6 6" />,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
 };
 
 export default function Icon({ name }) {

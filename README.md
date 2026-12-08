@@ -8,15 +8,15 @@ A responsive shop administration dashboard built with React and Vite. It uses sa
 
 ### Dashboard
 
-![Dashboard showing revenue, orders, and inventory summaries](image.png)
+![Dashboard showing revenue, order and inventory summaries, and recent orders](screenshots/image.png)
 
 ### Products
 
-![Products list and selected product details](screenshots/Screenshot%202026-12-08%20210918.png)
+![Products list and selected product details](screenshots/Screenshot%202026-12-08%20231716.png)
 
 ### Orders
 
-![Orders list and selected order details](screenshots/Screenshot%202026-12-08%20210950.png)
+![Orders list and selected order details](screenshots/Screenshot%202026-12-08%20231832.png)
 
 ## Features
 

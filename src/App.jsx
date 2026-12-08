@@ -1,22 +1,35 @@
 import Sidebar from "../components/Sidebar";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Dashboard from "../pages/Dashboard";
 import Products from "../pages/Products";
 import Orders from "../pages/Orders";
-import StatCard from "../components/StatCard";
+
 export default function App() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [page, setPage] = useState("dashboard");
-const handleStatusChange = (orderId, newStatus) => {
-  setOrders((currentOrders) =>
-    currentOrders.map((order) =>
-      order.id === orderId ? { ...order, status: newStatus } : order
-    )
-  );
-};
+  const main = useRef(null);
+  const previousPage = useRef(page);
+
+  function handleStatusChange(orderId, newStatus) {
+    setOrders((currentOrders) =>
+      currentOrders.map((order) =>
+        order.id === orderId ? { ...order, status: newStatus } : order,
+      ),
+    );
+  }
+
+  useEffect(() => {
+    document.title = `${page[0].toUpperCase()}${page.slice(1)} | Shop Admin`;
+    if (previousPage.current !== page) {
+      const heading = main.current.querySelector("h1");
+      (heading || main.current).focus();
+      previousPage.current = page;
+    }
+  }, [page]);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -34,7 +47,6 @@ const handleStatusChange = (orderId, newStatus) => {
         }
         setProducts(await Products.json());
         setOrders(await Orders.json());
-        console.log(products);
       } catch (err) {
         setError(err);
         console.log(err.message);
@@ -46,19 +58,22 @@ const handleStatusChange = (orderId, newStatus) => {
     fetchData();
   }, []);
 
-  let content = <Dashboard products={products} orders={orders} />;
+  let content = (
+    <Dashboard products={products} orders={orders} onViewOrders={() => setPage("orders")} />
+  );
   if (page === "products") {
     content = <Products products={products} />;
   }
   if (page === "orders") {
     content = <Orders orders={orders} onStatusChange={handleStatusChange} />;
   }
-  if (loading) content = <p>Loading...</p>;
-  if (error) content = <p>{error.message}</p>;
+  if (loading) content = <p className="app-message">Loading shop data…</p>;
+  if (error) content = <p className="app-message" role="alert">{error.message}</p>;
   return (
     <div className="app">
+      <a className="skip-link" href="#content">Skip to content</a>
       <Sidebar page={page} setPage={setPage} />
-      <main className="main">{content}</main>
+      <main className="main" id="content" tabIndex={-1} ref={main}>{content}</main>
     </div>
   );
 }

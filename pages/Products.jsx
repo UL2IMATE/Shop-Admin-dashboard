@@ -1,73 +1,123 @@
-import React from 'react'
-import { useState } from 'react';
-import Icon from '../components/Icon'
-import PageHeader from '../components/PageHeader'
-const Products = ({ products }) => {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [category, setCategory] = useState('All');
-    const categories = ["All", "Electronics", "Clothing", "Home", "Beauty"];
-    const [selectedItem,setSelectedItem]= useState()
-    console.log(selectedItem)
-    const visible = products.filter((product)=>{
-        
-        return product.name.toLowerCase().includes(searchTerm.toLowerCase()) && (category === 'All' || product.category === category)
-    })
-   
-  return (
-      <section className="page">
-        <PageHeader title="Products" icon="box">{visible.length} of {products.length} products</PageHeader>
-        <div className='toolbar'>
-            <label className="search"><Icon name="search" /><input type="text" aria-label="Search products" className='input' placeholder='Search products…' value={searchTerm} onChange={(e)=>setSearchTerm(e.target.value)} /></label>
-            <select className='select' aria-label="Product category" name="category" id="category" value={category} onChange={(e)=>setCategory(e.target.value)}>
-                {categories.map((category) => (
-                    <option key={category} value={category}>
-                        {category === 'All' ? 'All categories' : category}
-                    </option>
-                ))}
-            </select>
-        </div>
-        <div className='split'>
-        <div className="table-wrap"><table className='table'>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {visible.map((product) => (
-                        <tr key={product.id} onClick={()=>setSelectedItem(product)}>
-                            <td><button type="button" className="row-btn">{product.name}</button></td>
-                            <td>{product.category}</td>
-                            <td>${product.price.toFixed(2)}</td>
-                            <td><span className={`badge ${product.stock >= 10 ? 'badge' : 'badge-low'}`}>
-                                {product.stock}
-                            </span></td>
-                        </tr>
-                    ))}
-                  
-                </tbody>
-            </table>
-            {visible.length === 0 && <p className="empty">No products match your search or category.</p>}
-            </div>
-              {
-                        selectedItem &&(
-                            <aside className='details'>
-                               <h2>{selectedItem.name}</h2>
-                              <p className='muted'>{selectedItem.category}</p>
-                              <p>{selectedItem.description}</p>
-                              <p>Price: {selectedItem.price.toFixed(2)} JD</p>
-                               <p>In stock: {selectedItem.stock}</p>
-                               <p>Rating : ⭐{selectedItem.rating}</p>
-                               <button className='close-btn' onClick={()=>setSelectedItem(null)}>Close</button>
-                            </aside>
-                        )
-                    }
-                    </div>
-      </section>
-  )
-}
+﻿import { useRef, useState } from "react";
+import DetailsPanel from "../components/DetailsPanel";
+import Icon from "../components/Icon";
+import PageHeader from "../components/PageHeader";
 
-export default Products
+const categories = ["All", "Electronics", "Clothing", "Home", "Beauty"];
+
+export default function Products({ products }) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [category, setCategory] = useState("All");
+  const [selectedItem, setSelectedItem] = useState(null);
+  const rowButton = useRef(null);
+  const searchInput = useRef(null);
+  const visible = products.filter((product) =>
+    product.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+    (category === "All" || product.category === category),
+  );
+
+  function closeDetails() {
+    setSelectedItem(null);
+    const focusTarget = rowButton.current?.isConnected ? rowButton.current : searchInput.current;
+    focusTarget?.focus();
+  }
+
+  return (
+    <section className="page">
+      <PageHeader title="Products" icon="box">
+        {visible.length} of {products.length} products
+      </PageHeader>
+
+      <div className="toolbar product-filters">
+        <div className="field">
+          <label htmlFor="product-search">Search products</label>
+          <div className="search">
+            <Icon name="search" />
+            <input
+              ref={searchInput}
+              id="product-search"
+              type="search"
+              className="input"
+              placeholder="Search by name"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="category">Category</label>
+          <select
+            className="select"
+            id="category"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            {categories.map((option) => (
+              <option key={option} value={option}>{option === "All" ? "All categories" : option}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="split">
+        <div className="table-wrap" role="region" aria-label="Products" tabIndex={0}>
+          <table className="table product-table">
+            <caption className="visually-hidden">Products</caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Category</th>
+                <th scope="col">Price</th>
+                <th scope="col">Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((product) => (
+                <tr
+                  key={product.id}
+                  className={selectedItem?.id === product.id ? "selected" : undefined}
+                  onClick={(event) => {
+                    rowButton.current = event.currentTarget.querySelector("button");
+                    setSelectedItem(product);
+                  }}
+                >
+                  <th scope="row">
+                    <button type="button" className="row-btn" aria-expanded={selectedItem?.id === product.id}>
+                      <span className="product-icon"><Icon name="box" /></span>
+                      {product.name}
+                    </button>
+                  </th>
+                  <td>{product.category}</td>
+                  <td className="numeric">${product.price.toFixed(2)}</td>
+                  <td>
+                    <span className={`badge ${product.stock < 10 ? "badge-low" : ""}`}>
+                      {product.stock}
+                      {product.stock < 10 && " · Low"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {visible.length === 0 && <p className="empty">No products match your search or category.</p>}
+        </div>
+
+        {selectedItem && (
+          <DetailsPanel
+            key={selectedItem.id}
+            title={selectedItem.name}
+            subtitle={selectedItem.category}
+            onClose={closeDetails}
+          >
+            <p>{selectedItem.description}</p>
+            <dl className="detail-facts">
+              <div><dt>Price</dt><dd>{selectedItem.price.toFixed(2)} JD</dd></div>
+              <div><dt>In stock</dt><dd>{selectedItem.stock}</dd></div>
+              <div><dt>Rating</dt><dd>{selectedItem.rating} / 5</dd></div>
+            </dl>
+          </DetailsPanel>
+        )}
+      </div>
+    </section>
+  );
+}

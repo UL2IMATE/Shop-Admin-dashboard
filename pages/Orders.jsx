@@ -1,25 +1,42 @@
-import { useState } from "react";
+﻿import { useRef, useState } from "react";
+import DetailsPanel from "../components/DetailsPanel";
+import OrderTable from "../components/OrderTable";
 import PageHeader from "../components/PageHeader";
 
-const Orders = ({ orders, onStatusChange }) => {
+const statuses = ["All", "Pending", "Shipped", "Delivered", "Cancelled"];
+
+export default function Orders({ orders, onStatusChange }) {
   const [status, setStatus] = useState("All");
   const [selectedOrderId, setSelectedOrderId] = useState(null);
-  const statuses = ["All", "Pending", "Shipped", "Delivered", "Cancelled"];
+  const rowButton = useRef(null);
+  const activeFilter = useRef(null);
   const selectedOrder = orders.find((order) => order.id === selectedOrderId);
-  const visibleOrders = orders.filter(
-    (order) => status === "All" || order.status === status,
-  );
+  const visibleOrders = orders.filter((order) => status === "All" || order.status === status);
+
+  function selectOrder(order, button) {
+    rowButton.current = button;
+    setSelectedOrderId(order.id);
+  }
+
+  function closeDetails() {
+    setSelectedOrderId(null);
+    const focusTarget = rowButton.current?.isConnected ? rowButton.current : activeFilter.current;
+    focusTarget?.focus();
+  }
 
   return (
     <section className="page">
-      <PageHeader title="Orders" icon="bag">{visibleOrders.length} of {orders.length} orders</PageHeader>
+      <PageHeader title="Orders" icon="bag">
+        {visibleOrders.length} of {orders.length} orders
+      </PageHeader>
 
-      <div className="toolbar">
+      <div className="toolbar status-filters" role="group" aria-label="Filter by status">
         {statuses.map((orderStatus) => (
           <button
             key={orderStatus}
+            ref={status === orderStatus ? activeFilter : null}
             type="button"
-            className={`chip ${status === orderStatus ? "active" : ""}`}
+            className="chip"
             aria-pressed={status === orderStatus}
             onClick={() => setStatus(orderStatus)}
           >
@@ -29,89 +46,53 @@ const Orders = ({ orders, onStatusChange }) => {
       </div>
 
       <div className="split">
-        <div className="table-wrap"><table className="table">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Customer</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibleOrders.map((order) => (
-              <tr
-                key={order.id}
-                className={selectedOrderId === order.id ? "selected" : ""}
-                onClick={() => setSelectedOrderId(order.id)}
-              >
-                <td><button className="row-btn" type="button">#{order.id}</button></td>
-                <td>{order.customer}</td>
-                <td>{order.date}</td>
-                <td>
-                  <span
-                    className={`badge badge-${order.status.toLowerCase()}`}
-                  >
-                    {order.status}
-                  </span>
-                </td>
-                <td>${order.total.toFixed(2)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {visibleOrders.length === 0 && <p className="empty">No orders match this status.</p>}
-        </div>
+        <OrderTable
+          orders={visibleOrders}
+          label="Orders"
+          emptyMessage="No orders match this status."
+          selectedId={selectedOrderId}
+          onSelect={selectOrder}
+        />
 
         {selectedOrder && (
-          <aside className="details">
-            <h2>Order #{selectedOrder.id}</h2>
-            <p className="muted">{selectedOrder.customer}</p>
-            <p>Date: {selectedOrder.date}</p>
-            <p>
-              Status:{" "}
-              <span
-                className={`badge badge-${selectedOrder.status.toLowerCase()}`}
-              >
-                {selectedOrder.status}
-              </span>
-            </p>
-            <ul>
+          <DetailsPanel
+            key={selectedOrder.id}
+            title={`Order #${selectedOrder.id}`}
+            subtitle={selectedOrder.customer}
+            onClose={closeDetails}
+          >
+            <dl className="detail-facts">
+              <div><dt>Date</dt><dd><time dateTime={selectedOrder.date}>{selectedOrder.date}</time></dd></div>
+              <div>
+                <dt>Status</dt>
+                <dd><span className={`badge badge-${selectedOrder.status.toLowerCase()}`}>{selectedOrder.status}</span></dd>
+              </div>
+            </dl>
+            <ul className="line-items" role="list">
               {selectedOrder.items.map((item, index) => (
                 <li key={`${item.name}-${index}`}>
-                  {item.qty} × {item.name} — $
-                  {(item.qty * item.price).toFixed(2)}
+                  <span>{item.qty} × {item.name}</span>
+                  <span className="numeric">${(item.qty * item.price).toFixed(2)}</span>
                 </li>
               ))}
             </ul>
-            <p className="total">
-              Total: ${selectedOrder.total.toFixed(2)}
-            </p>
-            <select
-              className="select"
-              aria-label="Change order status"
-              value={selectedOrder.status}
-              onChange={(event) =>
-                onStatusChange(selectedOrder.id, event.target.value)
-              }
-            >
-              <option value="Delivered">Delivered</option>
-              <option value="Pending">Pending</option> 
-              <option value="Cancelled">Cancelled</option>
-              <option value="Shipped">Shipped</option>
-            </select>
-            <button
-              className="close-btn"
-              onClick={() => setSelectedOrderId(null)}
-            >
-              Close
-            </button>
-          </aside>
+            <dl className="detail-facts total">
+              <div><dt>Total</dt><dd className="numeric">${selectedOrder.total.toFixed(2)}</dd></div>
+            </dl>
+            <div className="field">
+              <label htmlFor="order-status">Change order status</label>
+              <select
+                id="order-status"
+                className="select"
+                value={selectedOrder.status}
+                onChange={(event) => onStatusChange(selectedOrder.id, event.target.value)}
+              >
+                {statuses.slice(1).map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </div>
+          </DetailsPanel>
         )}
       </div>
     </section>
   );
-};
-
-export default Orders;
+}

@@ -1,5 +1,7 @@
 # Shop Admin Dashboard
 
+https://shop-sdmin-dashboard.vercel.app/
+
 A responsive shop administration dashboard built with React and Vite. It uses sample product and order data to provide an overview of sales, inventory, and order statuses.
 
 ## Features

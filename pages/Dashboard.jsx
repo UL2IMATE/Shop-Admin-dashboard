@@ -2,6 +2,7 @@ import React from 'react'
 import PageHeader from '../components/PageHeader'
 import StatCard from "../components/StatCard";
 import BarChart from '../components/BarChart';
+import RecentOrders from '../components/RecentOrders';
 const Dashboard = ({ products, orders }) => {
   const filteredOrders = orders.filter(order => order.status !== "Cancelled")
   const revenue = filteredOrders.reduce((total,product)=>{
@@ -33,6 +34,7 @@ const Dashboard = ({ products, orders }) => {
         <BarChart title="Orders by status" data={ordersByStatus} total={orders.length } />
         <BarChart title="Products by category" data={ordersByProducts} total={products.length }/>
         </div>
+        <RecentOrders orders={orders} />
         
       
         

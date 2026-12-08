@@ -1,0 +1,42 @@
+# Shop Admin Dashboard
+
+A responsive shop administration dashboard built with React and Vite. It uses sample product and order data to provide an overview of sales, inventory, and order statuses.
+
+## Features
+
+- **Dashboard** shows revenue, total orders, pending orders, low-stock products, and breakdowns by order status and product category. Revenue excludes cancelled orders, and products with fewer than 10 units are counted as low stock.
+- **Products** can be searched by name and filtered by category. Select a product to view its description, price, stock, and rating.
+- **Orders** can be filtered by status. Select an order to view its items and change its status.
+- The layout adapts to desktop and smaller screens.
+
+## Getting started
+
+Install Node.js and npm, then run the following from the project directory:
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite in your browser.
+
+## Available commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the app for production in `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+## Project structure
+
+```text
+src/          App entry point, state, and styles
+pages/        Dashboard, Products, and Orders views
+components/   Shared navigation, cards, charts, and icons
+public/api/   Sample product and order JSON data
+```
+
+## Data and persistence
+
+The app loads sample data from `public/api/products.json` and `public/api/orders.json`. Order status changes are held in React state and update the dashboard while the app is open. Refreshing the page reloads the original JSON data.

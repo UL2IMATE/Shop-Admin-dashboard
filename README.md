@@ -2,6 +2,20 @@
 
 A responsive shop administration dashboard built with React and Vite. It uses sample product and order data to provide an overview of sales, inventory, and order statuses.
 
+## Screenshots
+
+### Dashboard
+
+![Dashboard showing revenue, orders, and inventory summaries](image.png)
+
+### Products
+
+![Products list and selected product details](screenshots/Screenshot%202026-12-08%20210918.png)
+
+### Orders
+
+![Orders list and selected order details](screenshots/Screenshot%202026-12-08%20210950.png)
+
 ## Features
 
 - **Dashboard** shows revenue, total orders, pending orders, low-stock products, and breakdowns by order status and product category. Revenue excludes cancelled orders, and products with fewer than 10 units are counted as low stock.
